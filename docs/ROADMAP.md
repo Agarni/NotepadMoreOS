@@ -2,7 +2,7 @@
 
 O roadmap é uma prioridade, não uma promessa. Itens podem ser reordenados conforme feedback.
 
-## Estado atual (1.7.6)
+## Estado atual (1.7.7)
 
 - Editor multiaba com TextMate e 63 linguagens
 - Busca e substituição com regex, palavra inteira, match case, escopo de seleção e painel de resultados
@@ -16,7 +16,7 @@ O roadmap é uma prioridade, não uma promessa. Itens podem ser reordenados conf
 - Sessões nomeadas com gerenciamento, criação de sessão vazia, troca sem prompts, rascunhos de abas não salvas e menu de contexto completo nas abas
 - Preferências, zoom, quebra de linha, indentação, comentários, ir para linha
 - Interface em inglês e português do Brasil (recursos `Strings.resx`/`Strings.pt-BR.resx`, escolha em Preferências ou idioma do sistema)
-- Instaladores: DMG com arrastar-para-Aplicativos no macOS, assistente Inno Setup no Windows e pacotes `.deb` + `.tar.gz` no Linux
+- Instaladores: DMG e ZIP para macOS Apple Silicon e Intel, assistente Inno Setup no Windows e pacotes `.deb` + `.tar.gz` no Linux
 - Testes automatizados e ferramenta de screenshots headless
 
 - Visualização temporária por aba, prévia Markdown, formatação de JSON, JSONC e XML e destaque configurável de pares de delimitadores.

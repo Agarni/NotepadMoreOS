@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes do NotepadMoreOS são registradas aqui.
 
+## [1.7.7] — 2026-12-01
+
+### Adicionado
+
+- Geração de pacotes DMG e ZIP para macOS Intel no fluxo de release do GitHub.
+
 ## [1.7.6] — 2026-11-24
 
 ### Adicionado

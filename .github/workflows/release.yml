@@ -11,8 +11,16 @@ permissions:
 
 jobs:
   macos:
-    name: macOS DMG
+    name: macOS ${{ matrix.arch }}
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            cpu: arm64
+          - arch: x64
+            cpu: x86_64
     steps:
       - uses: actions/checkout@v4
 
@@ -20,15 +28,21 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Build DMG
-        run: tools/release/build-macos.sh arm64
+      - name: Build DMG and ZIP
+        run: tools/release/build-macos.sh "${{ matrix.arch }}"
+
+      - name: Verify architecture and packages
+        run: |
+          lipo -verify_arch "${{ matrix.cpu }}" artifacts/NotepadMoreOS.app/Contents/MacOS/NotepadMoreOS
+          test -n "$(find artifacts -maxdepth 1 -name '*-macOS-${{ matrix.arch }}.dmg' -print -quit)"
+          test -n "$(find artifacts -maxdepth 1 -name '*-macOS-${{ matrix.arch }}.zip' -print -quit)"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NotepadMoreOS-macOS-arm64
+          name: NotepadMoreOS-macOS-${{ matrix.arch }}
           path: |
-            artifacts/*.dmg
-            artifacts/*macOS-*.zip
+            artifacts/*-macOS-${{ matrix.arch }}.dmg
+            artifacts/*-macOS-${{ matrix.arch }}.zip
           if-no-files-found: error
 
   windows:
@@ -106,8 +120,8 @@ jobs:
             > O app não é assinado/notarizado pela Apple. No macOS, o `.dmg` pode ser bloqueado
             > **antes de montar** — nesse caso use o `.zip`, que abre sem problema.
 
-            - **macOS (Apple Silicon) — recomendado:** baixe o `.zip`, extraia e arraste o NotepadMoreOS para Aplicativos. Na primeira abertura o macOS bloqueia; vá em **Ajustes do Sistema → Privacidade e Segurança**, role até **Segurança** e clique em **Abrir Mesmo Assim**.
-            - **macOS (Apple Silicon) — `.dmg`:** se o sistema recusar abrir o disco, rode `xattr -d com.apple.quarantine ~/Downloads/NotepadMoreOS-*.dmg` no Terminal e abra de novo. (O atalho "botão direito → Abrir" não existe desde o macOS 15.)
+            - **macOS (Apple Silicon `arm64` ou Intel `x64`) — recomendado:** baixe o `.zip` da arquitetura do seu Mac, extraia e arraste o NotepadMoreOS para Aplicativos. Na primeira abertura o macOS bloqueia; vá em **Ajustes do Sistema → Privacidade e Segurança**, role até **Segurança** e clique em **Abrir Mesmo Assim**.
+            - **macOS — `.dmg`:** escolha a arquitetura do seu Mac. Se o sistema recusar abrir o disco, rode `xattr -d com.apple.quarantine ~/Downloads/NotepadMoreOS-*.dmg` no Terminal e abra de novo. (O atalho "botão direito → Abrir" não existe desde o macOS 15.)
             - **Windows x64:** execute o `setup.exe`. Se o SmartScreen avisar, escolha "Mais informações" → "Executar assim mesmo".
             - **Linux:** `sudo apt install ./NotepadMoreOS-*-linux-amd64.deb` (Debian/Ubuntu) ou use o `.tar.gz` portátil.
 

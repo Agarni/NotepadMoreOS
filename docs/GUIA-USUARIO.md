@@ -16,7 +16,7 @@ O símbolo do NotepadMoreOS combina uma folha de código azul-escura, detalhes l
 
 ### Se você recebeu uma versão publicada
 
-**macOS:** o app não é notarizado pela Apple, então o macOS bloqueia tanto o **disco de instalação** quanto a primeira abertura do app.
+**macOS:** escolha o pacote `arm64` para Macs com Apple Silicon ou `x64` para Macs com processador Intel. O app não é notarizado pela Apple, então o macOS bloqueia tanto o **disco de instalação** quanto a primeira abertura do app.
 
 1. Prefira o `.zip`: extraia, arraste **NotepadMoreOS** para a pasta **Applications**.
 2. Tente abrir. O macOS bloqueia e mostra um aviso.

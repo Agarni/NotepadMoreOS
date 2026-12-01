@@ -39,10 +39,10 @@ git push origin v1.7.3
 
 O que acontece:
 
-1. **macOS** (`macos-latest`): publica `osx-arm64`, monta o `.app`, assina em modo ad-hoc e gera o `.dmg`.
+1. **macOS** (`macos-latest`): publica `osx-arm64` e `osx-x64` em jobs separados, monta os aplicativos, assina em modo ad-hoc e gera `.dmg` e `.zip` para cada arquitetura. O CI verifica a arquitetura dos executáveis e a presença dos dois pacotes.
 2. **Windows** (`windows-latest`): instala o Inno Setup via Chocolatey, publica `win-x64` e compila o `setup.exe`.
 3. **Linux** (`ubuntu-latest`): publica `linux-x64` e monta `.deb` + `.tar.gz` com `dpkg-deb`.
-4. **publish**: baixa os três artefatos, cria a Release e anexa os pacotes com notas geradas automaticamente.
+4. **publish**: aguarda todas as plataformas e ambas as arquiteturas macOS, baixa os quatro artefatos, cria a Release e anexa os pacotes com notas geradas automaticamente.
 
 Acompanhe em **Actions → Release packages**. Se um job falhar, abra o run, leia o passo que quebrou, corrija e rode **Re-run all jobs** — não é preciso apagar a tag.
 
@@ -59,7 +59,8 @@ tools/release/build-installers.sh      # macOS + Windows + Linux
 Ou por plataforma:
 
 ```bash
-tools/release/build-macos.sh arm64     # NotepadMoreOS.app + .dmg
+tools/release/build-macos.sh arm64     # Apple Silicon: .dmg + .zip
+tools/release/build-macos.sh x64       # Intel: .dmg + .zip
 tools/release/build-windows.sh         # setup.exe (Docker + Inno Setup) ou zip
 tools/release/build-linux.sh x64       # .deb + .tar.gz
 ```
@@ -70,6 +71,8 @@ Saída em `artifacts/` (ignorado pelo git — os binários não entram no reposi
 |---|---|
 | `NotepadMoreOS-<v>-macOS-arm64.dmg` | `build-macos.sh` |
 | `NotepadMoreOS-<v>-macOS-arm64.zip` | `build-macos.sh` (app + `LEIA-ME.txt`) |
+| `NotepadMoreOS-<v>-macOS-x64.dmg` | `build-macos.sh x64` |
+| `NotepadMoreOS-<v>-macOS-x64.zip` | `build-macos.sh x64` (app + `LEIA-ME.txt`) |
 | `NotepadMoreOS-<v>-windows-x64-setup.exe` | `build-windows.sh` (Inno Setup) |
 | `NotepadMoreOS-<v>-windows-x64.zip` | fallback sem Docker |
 | `NotepadMoreOS-<v>-linux-amd64.deb` | `build-linux.sh x64` |
@@ -103,6 +106,9 @@ shasum -a 256 artifacts/*
 ```bash
 gh release create v1.7.3 \
   artifacts/NotepadMoreOS-1.7.3-macOS-arm64.dmg \
+  artifacts/NotepadMoreOS-1.7.3-macOS-arm64.zip \
+  artifacts/NotepadMoreOS-1.7.3-macOS-x64.dmg \
+  artifacts/NotepadMoreOS-1.7.3-macOS-x64.zip \
   artifacts/NotepadMoreOS-1.7.3-windows-x64-setup.exe \
   artifacts/NotepadMoreOS-1.7.3-linux-amd64.deb \
   artifacts/NotepadMoreOS-1.7.3-linux-x64.tar.gz \
@@ -127,7 +133,7 @@ Anexe sempre a versão da tag: o nome do arquivo precisa casar com a versão ins
 | `dpkg-deb: not found` | Instale `dpkg-dev` ou tenha o Docker ativo (o script usa `debian:stable`) |
 | `.deb` abre e fecha no Linux | Build sem `InvariantGlobalization=true` (falta ICU); use `build-linux.sh` |
 | `setup.exe` não é gerado | Docker desligado ou imagem `amake/innosetup` indisponível; o script gera zip como fallback |
-| Release sem anexos | Algum job de plataforma falhou; o job `publish` depende dos três |
+| Release sem anexos | Algum job de plataforma falhou; o job `publish` depende também das duas arquiteturas macOS |
 
 ## 6. Assinatura (pendente)
 
