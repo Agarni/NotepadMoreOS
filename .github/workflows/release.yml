@@ -33,7 +33,7 @@ jobs:
 
       - name: Verify architecture and packages
         run: |
-          lipo -verify_arch "${{ matrix.cpu }}" artifacts/NotepadMoreOS.app/Contents/MacOS/NotepadMoreOS
+          lipo artifacts/NotepadMoreOS.app/Contents/MacOS/NotepadMoreOS -verify_arch "${{ matrix.cpu }}"
           test -n "$(find artifacts -maxdepth 1 -name '*-macOS-${{ matrix.arch }}.dmg' -print -quit)"
           test -n "$(find artifacts -maxdepth 1 -name '*-macOS-${{ matrix.arch }}.zip' -print -quit)"
 

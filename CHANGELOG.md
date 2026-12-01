@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes do NotepadMoreOS são registradas aqui.
 
+## [1.7.8] — 2026-12-01
+
+### Corrigido
+
+- Verificação da arquitetura dos pacotes macOS no CI, permitindo a publicação das versões Intel e Apple Silicon.
+
 ## [1.7.7] — 2026-12-01
 
 ### Adicionado
