@@ -38,7 +38,9 @@ O atalho **botão direito → Abrir** não existe mais desde o macOS 15. Os arqu
 
 **Windows:** execute o `NotepadMoreOS-<versão>-windows-x64-setup.exe` e siga o assistente. Você pode escolher criar atalho na área de trabalho, associar `.txt`, `.log` e `.md` e adicionar **Open with NotepadMoreOS** ao menu de contexto. O SmartScreen avisa por ser um binário sem assinatura: **Mais informações → Executar assim mesmo**.
 
-**Linux:** no Debian/Ubuntu, instale com `sudo apt install ./NotepadMoreOS-<versão>-linux-amd64.deb` (ou `dpkg -i`). O app aparece no menu como **NotepadMoreOS** e também pode ser aberto pelo comando `notepadmoreos`. Para outras distribuições, use o `.tar.gz` portátil: extraia e execute `NotepadMoreOS/NotepadMoreOS`.
+**Arch Linux x86_64** — Baixe o arquivo `.pkg.tar.zst` da release. Na pasta do download, execute `sudo pacman -U ./notepadmoreos-*-x86_64.pkg.tar.zst`. Se houver várias versões na pasta, indique o nome exato do arquivo. Abra pelo menu ou com `notepadmoreos`. Para atualizar, repita a instalação com o novo arquivo. Para remover, use `sudo pacman -R notepadmoreos`.
+
+**Outras distribuições Linux:** no Debian/Ubuntu, instale com `sudo apt install ./NotepadMoreOS-<versão>-linux-amd64.deb` (ou `dpkg -i`). O app aparece no menu como **NotepadMoreOS** e também pode ser aberto pelo comando `notepadmoreos`. Para outras distribuições, use o `.tar.gz` portátil: extraia e execute `NotepadMoreOS/NotepadMoreOS`.
 
 Nas três plataformas o pacote é self-contained: não é preciso instalar o .NET.
 
@@ -54,7 +56,7 @@ dotnet run --project src/NotepadMoreOS
 ### Se você vai gerar seus próprios pacotes
 
 ```bash
-# Instaladores (DMG no macOS, setup.exe no Windows, deb/tar.gz no Linux)
+# Instaladores (DMG no macOS, setup.exe no Windows, deb/pkg.tar.zst/tar.gz no Linux)
 tools/release/build-installers.sh
 
 # Só o bundle .app + .dmg
@@ -63,7 +65,10 @@ tools/release/build-macos.sh arm64
 # Só o Windows (usa Docker + Inno Setup; gera zip se o Docker não estiver ativo)
 tools/release/build-windows.sh
 
-# Só o Linux (x64 ou arm64; gera .deb e .tar.gz)
+# Linux x64 com pacote para Arch
+tools/release/build-installers.sh --linux-only
+
+# Apenas .deb e .tar.gz (x64 ou arm64)
 tools/release/build-linux.sh x64
 ```
 

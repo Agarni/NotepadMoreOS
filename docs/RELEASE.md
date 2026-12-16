@@ -41,7 +41,7 @@ O que acontece:
 
 1. **macOS** (`macos-latest`): publica `osx-arm64` e `osx-x64` em jobs separados, monta os aplicativos, assina em modo ad-hoc e gera `.dmg` e `.zip` para cada arquitetura. O CI verifica a arquitetura dos executáveis e a presença dos dois pacotes.
 2. **Windows** (`windows-latest`): instala o Inno Setup via Chocolatey, publica `win-x64` e compila o `setup.exe`.
-3. **Linux** (`ubuntu-latest`): publica `linux-x64` e monta `.deb` + `.tar.gz` com `dpkg-deb`.
+3. **Linux** (`ubuntu-latest`): publica `linux-x64` e gera o portátil `.tar.gz`, o `.deb` com `dpkg-deb` e o `.pkg.tar.zst` com `makepkg`. Em um contêiner Arch Linux, o CI instala o pacote com `pacman` e verifica se a janela do editor abre no Xvfb.
 4. **publish**: aguarda todas as plataformas e ambas as arquiteturas macOS, baixa os quatro artefatos, cria a Release e anexa os pacotes com notas geradas automaticamente.
 
 Acompanhe em **Actions → Release packages**. Se um job falhar, abra o run, leia o passo que quebrou, corrija e rode **Re-run all jobs** — não é preciso apagar a tag.
@@ -62,7 +62,7 @@ Ou por plataforma:
 tools/release/build-macos.sh arm64     # Apple Silicon: .dmg + .zip
 tools/release/build-macos.sh x64       # Intel: .dmg + .zip
 tools/release/build-windows.sh         # setup.exe (Docker + Inno Setup) ou zip
-tools/release/build-linux.sh x64       # .deb + .tar.gz
+tools/release/build-installers.sh --linux-only  # .deb + .tar.gz + .pkg.tar.zst
 ```
 
 Saída em `artifacts/` (ignorado pelo git — os binários não entram no repositório):
@@ -77,6 +77,9 @@ Saída em `artifacts/` (ignorado pelo git — os binários não entram no reposi
 | `NotepadMoreOS-<v>-windows-x64.zip` | fallback sem Docker |
 | `NotepadMoreOS-<v>-linux-amd64.deb` | `build-linux.sh x64` |
 | `NotepadMoreOS-<v>-linux-x64.tar.gz` | idem |
+| `notepadmoreos-<v>-1-x86_64.pkg.tar.zst` | `build-arch.sh` após `build-linux.sh x64` |
+
+Para o pacote Arch, use Docker ou `makepkg` em Arch x86_64 com `base-devel` instalado.
 
 Requisitos: .NET 10 SDK, Docker (para o `setup.exe` e para o `.deb` fora do Linux), `create-dmg` opcional (há fallback para `hdiutil`).
 
@@ -92,6 +95,9 @@ hdiutil detach /Volumes/NotepadMoreOS
 # Linux: instala em container limpo e testa com Xvfb
 docker run --rm -v "$PWD/artifacts:/art:ro" debian:stable bash -c \
   "apt-get update -qq && apt-get install -y xvfb /art/NotepadMoreOS-1.7.3-linux-amd64.deb && timeout 8 xvfb-run -a notepadmoreos"
+
+# Arch Linux x86_64 (informe o arquivo da versão em teste)
+tools/release/test-arch.sh artifacts/notepadmoreos-1.7.3-1-x86_64.pkg.tar.zst
 
 # Integridade dos pacotes
 shasum -a 256 artifacts/*
@@ -112,6 +118,7 @@ gh release create v1.7.3 \
   artifacts/NotepadMoreOS-1.7.3-windows-x64-setup.exe \
   artifacts/NotepadMoreOS-1.7.3-linux-amd64.deb \
   artifacts/NotepadMoreOS-1.7.3-linux-x64.tar.gz \
+  artifacts/notepadmoreos-1.7.3-1-x86_64.pkg.tar.zst \
   --title "v1.7.3" \
   --notes-file CHANGELOG.md \
   --generate-notes
@@ -122,7 +129,7 @@ Anexe sempre a versão da tag: o nome do arquivo precisa casar com a versão ins
 ### 4.4 Verificar depois de publicar
 
 1. Baixe ao menos um pacote pela página da release (não do disco) e confira o tamanho.
-2. No macOS, abra o DMG baixado; no Windows, rode o `setup.exe`; no Linux, `apt install ./…deb`.
+2. No macOS, abra o DMG baixado; no Windows, rode o `setup.exe`; no Debian/Ubuntu, `apt install ./…deb`; no Arch Linux, `pacman -U ./…pkg.tar.zst`.
 3. Confirme a versão em **Help → About NotepadMoreOS**.
 
 ## 5. Problemas comuns
@@ -143,3 +150,7 @@ Os pacotes são assinados apenas em modo ad-hoc (macOS) e não têm assinatura A
 - Windows: SmartScreen pede **Mais informações → Executar assim mesmo**.
 
 Para eliminar os avisos é necessário um certificado Apple Developer ID + notarização e um certificado de code signing na Windows; os scripts já isolam o passo de assinatura para facilitar essa troca.
+
+## Publicar no AUR
+
+Após a publicação no GitHub, rode `tools/release/prepare-aur.sh` com Docker ativo. O script baixa o portátil publicado, calcula o SHA-256 e testa o empacotamento com `makepkg`. Confira `PKGBUILD` e `.SRCINFO` em `artifacts/aur/notepadmoreos-bin/`. Copie apenas esses dois arquivos para o clone de `ssh://aur@aur.archlinux.org/notepadmoreos-bin.git`, revise o diff, faça o commit e envie para `master`. A chave pública do mantenedor deve estar cadastrada no AUR.

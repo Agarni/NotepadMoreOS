@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes do NotepadMoreOS são registradas aqui.
 
+## [1.7.9] — 2026-12-16
+
+### Adicionado
+
+- Pacote para Arch Linux x86_64 com instalação pelo `pacman`, atalho no menu e comando `notepadmoreos`.
+
 ## [1.7.8] — 2026-12-01
 
 ### Corrigido

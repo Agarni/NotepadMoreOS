@@ -4,7 +4,7 @@ O editor destaca pares correspondentes de `()`, `[]` e `{}` junto ao cursor; a o
 
 [![Build and test](https://github.com/Agarni/NotepadMoreOS/actions/workflows/build.yml/badge.svg)](https://github.com/Agarni/NotepadMoreOS/actions/workflows/build.yml)
 
-Um editor de texto e código multiplataforma inspirado no **Notepad++**, construído com **Avalonia 12**, **.NET 10** e **AvaloniaEdit**. Versão atual: **1.7.8**.
+Um editor de texto e código multiplataforma inspirado no **Notepad++**, construído com **Avalonia 12**, **.NET 10** e **AvaloniaEdit**. Versão atual: **1.7.9**.
 
 O editor oferece quebra visual de linha e marcas de caracteres invisíveis por aba, prévia Markdown e formatação local de JSON, JSONC e XML. Consulte o [guia do usuário](docs/GUIA-USUARIO.md).
 
@@ -16,7 +16,8 @@ Os instaladores ficam em [Releases](https://github.com/Agarni/NotepadMoreOS/rele
 
 - **macOS (Apple Silicon ou Intel):** escolha o pacote `arm64` para Apple Silicon ou `x64` para Intel. Prefira o `.zip` — extraia e arraste para Aplicativos; na primeira abertura use **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**. Se preferir o `.dmg` e ele nem montar, rode `xattr -d com.apple.quarantine ~/Downloads/NotepadMoreOS-*.dmg`.
 - **Windows x64:** `setup.exe` — assistente com atalhos e associações opcionais; o SmartScreen pede confirmação por não haver assinatura.
-- **Linux:** `.deb` (Debian/Ubuntu) com `sudo apt install ./NotepadMoreOS-*-linux-amd64.deb`, ou o `.tar.gz` portátil.
+- **Arch Linux x86_64:** nas releases com pacote `.pkg.tar.zst`, baixe o arquivo e execute `sudo pacman -U ./notepadmoreos-*-x86_64.pkg.tar.zst` na pasta do download. Abra pelo menu ou com `notepadmoreos`.
+- **Outras distribuições Linux:** `.deb` (Debian/Ubuntu) com `sudo apt install ./NotepadMoreOS-*-linux-amd64.deb`, ou o `.tar.gz` portátil.
 
 Nenhum pacote exige o .NET instalado.
 

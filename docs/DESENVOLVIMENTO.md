@@ -24,9 +24,10 @@ dotnet run --project tools/NotepadMoreOS.UiSnapshot
 Publicação (gera instaladores e pacotes em `artifacts/`, ignorado pelo git):
 
 ```bash
-tools/release/build-installers.sh          # DMG (macOS) + setup.exe (Windows) + deb/tar.gz (Linux)
+tools/release/build-installers.sh          # DMG (macOS) + setup.exe (Windows) + deb/pkg.tar.zst/tar.gz (Linux)
 tools/release/build-macos.sh [arm64|x64]   # .app assinado + .dmg
 tools/release/build-windows.sh             # publish + Inno Setup via Docker (zip como fallback)
+tools/release/build-installers.sh --linux-only  # todos os pacotes Linux x64
 tools/release/build-linux.sh [x64|arm64]   # .deb + .tar.gz portátil
 tools/release/publish.sh                   # .app + zips portáteis, sem instalador
 ```
@@ -35,7 +36,8 @@ tools/release/publish.sh                   # .app + zips portáteis, sem instala
 - `build-windows.sh` compila em `amake/innosetup` via Docker quando o daemon está ativo; sem Docker, gera um zip portátil.
 - `build-windows.ps1` é a variante nativa para Windows/CI (requer Inno Setup 6 no PATH padrão).
 - No macOS o `.app` recebe assinatura ad-hoc (necessária em Apple Silicon sem certificado Developer ID) e o DMG usa `create-dmg` quando possível, com fallback para `hdiutil` (o AppleScript do Finder pode falhar em automação).
-- `.github/workflows/release.yml` gera os três instaladores em tags `v*` ou por execução manual.
+- `.github/workflows/release.yml` gera os pacotes das três plataformas em tags `v*` ou por execução manual.
+- Arch Linux x86_64 usa `tools/release/build-arch.sh` após a geração do portátil x64. O script preenche versão e SHA-256 no modelo `PKGBUILD` e executa `makepkg` como usuário comum, localmente ou via Docker. Mantenha `!strip` para preservar os dados anexados ao executável .NET.
 - Linux: o `.deb` é montado com `dpkg-deb` (nativo no CI ou via Docker `debian:stable`); o binário é publicado com `InvariantGlobalization=true` para não depender de ICU, e o idioma padrão vem de `LANG`/`LC_ALL`.
 - Assinatura/notarização reais ainda dependem de certificados; os avisos de Gatekeeper e SmartScreen são esperados.
 
